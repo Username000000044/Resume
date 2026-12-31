@@ -13,7 +13,7 @@ import { CalendarDays, Notebook, Share, Share2 } from "lucide-react";
 
 export const ResumeCard = () => {
   return (
-    <Card className="relative mx-auto w-full max-w-xs h-max pt-0">
+    <Card className="relative mx-auto w-full max-w-xs h-max pt-0 hover:scale-102 transition duration-300 cursor-pointer">
       <img
         src="https://avatar.vercel.sh/shadcn1"
         alt="Event cover"

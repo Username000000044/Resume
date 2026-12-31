@@ -24,10 +24,10 @@ function MyResumes() {
     <Html
       center
       transform
-      position={[0, -1, 0]}
+      position={[0, -0.8, 0]}
       distanceFactor={2.8}
       zIndexRange={[1, 0]}
-      style={{ width: "min(80rem, 100vw)", height: "85vh" }}
+      style={{ width: "min(80rem, 100vw)", height: "90dvh" }}
     >
       <div className="mx-auto flex h-full w-full flex-col items-center justify-center">
         {/* Text */}
@@ -35,7 +35,7 @@ function MyResumes() {
           RE&sect;UMES
         </h1> */}
         {/* Resume */}
-        <div className="flex h-[65dvh] min-h-0 w-[min(65rem,90%)] flex-col rounded bg-linear-to-b from-primary/8 to-primary/12 px-4 pt-4">
+        <div className="flex h-[70dvh] min-h-0 w-[min(65rem,90%)] flex-col rounded bg-linear-to-b from-primary/8 to-primary/12 px-4 pt-4">
           <ScrollArea className="min-h-0">
             <div className="grid grid-cols-3 gap-4 flex-1 bg-white p-4">
               {Array.from({ length: 20 }, (_, i) => (
