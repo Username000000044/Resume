@@ -1,74 +1,28 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, Svg } from "@react-three/drei";
-import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { FloatingResume } from "#/components/FloatingResume";
+import { TemplatesDialog } from "#/components/TemplatesDialog";
 import { Button } from "#/components/ui/button";
-import resumeSvg from "@/assets/resume.svg";
-
+import { Dialog, DialogTrigger } from "#/components/ui/dialog";
+import { CursorOrbit } from "#/hooks/useCursorOrbit";
 import "#/styles/animations.css";
-import { useEffect, useRef } from "react";
+import type { TemplateListType } from "#/types/trpc";
+import { Html } from "@react-three/drei";
+import { Canvas } from "@react-three/fiber";
+import {
+  createFileRoute,
+  useLoaderData,
+  useNavigate,
+} from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+
+import resumeSvg from "@/assets/resume.svg";
 
 export const Route = createFileRoute("/")({ component: Home });
 
-type CursorCords = {
-  x: number;
-  y: number;
-};
-type ResumeSVGProps = {
-  position: [x: number, y: number, z: number];
-  scale: number;
-  rotationDeg: [x: number, y: number, z: number];
-};
-
-function CursorOrbit() {
-  const pointer = useRef<CursorCords>({ x: 0, y: 0 });
-  const { camera } = useThree();
-
-  useEffect(() => {
-    function handlePointerMove(event: PointerEvent) {
-      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-    }
-
-    window.addEventListener("pointermove", handlePointerMove);
-    return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, []);
-
-  useFrame(() => {
-    const radius = 6;
-    const centerY = -0.3;
-    const maxAngle = 0.2;
-    const angle = pointer.current.x * maxAngle;
-
-    const targetX = Math.sin(angle) * radius;
-    const targetZ = Math.cos(angle) * radius;
-
-    camera.position.x += (targetX - camera.position.x) * 0.02;
-    camera.position.y += (centerY - camera.position.y) * 0.02;
-    camera.position.z += (targetZ - camera.position.z) * 0.02;
-    camera.lookAt(0, centerY, 0);
-  });
-
-  return null;
+interface CTAProps {
+  templateList: TemplateListType;
+  redirect: (templateId?: string) => void;
 }
-
-function ResumeSVG({ position, scale, rotationDeg }: ResumeSVGProps) {
-  const rotationXRad = rotationDeg[0] * (Math.PI / 180);
-  const rotationYRad = rotationDeg[1] * (Math.PI / 180);
-  const rotationZRad = rotationDeg[2] * (Math.PI / 180);
-
-  return (
-    <Svg
-      src={resumeSvg}
-      position={[position[0], position[1], position[2]]}
-      scale={scale}
-      rotation={[rotationXRad, rotationYRad, rotationZRad]}
-      fillMaterial={{ color: "white" }}
-      strokeMaterial={{ color: "#222" }}
-    />
-  );
-}
-
-function CallToAction() {
+function CallToAction({ templateList, redirect }: CTAProps) {
   return (
     <Html
       center
@@ -76,15 +30,15 @@ function CallToAction() {
       position={[0, -0.6, 0]}
       distanceFactor={2.8}
       zIndexRange={[1, 0]}
-      style={{ width: "min(80rem, 85vw)", height: "85vh" }}
+      style={{ width: "min(80rem, 100vw)", height: "85vh" }}
     >
       <div className="mx-auto flex h-full w-full flex-col items-center justify-center">
         {/* Text */}
         <div className="flex flex-col items-center">
-          <h2 className="relative top-8 text-3xl font-serif tracking-[0.8rem]">
+          <h2 className="relative top-6 md:top-8 md:text-3xl font-serif tracking-[0.8rem]">
             ATS
           </h2>
-          <h1 className="relative top-4 -mr-[3rem] text-[5rem] font-normal tracking-[3rem]">
+          <h1 className="relative top-4 font-normal text-[3rem] tracking-[2rem] -mr-[2rem] md:text-[5rem] lg:tracking-[3rem] lg:-mr-[3rem]">
             RE&sect;UMES
           </h1>
         </div>
@@ -103,10 +57,19 @@ function CallToAction() {
                 />
               </div>
 
-              {/* Button */}
-              <Button className="cursor-pointer gap-16">
-                Create Resume <Plus />
-              </Button>
+              <Dialog>
+                <DialogTrigger
+                  render={
+                    <Button className="cursor-pointer gap-16">
+                      Create Resume <Plus />
+                    </Button>
+                  }
+                />
+                <TemplatesDialog
+                  templateList={templateList}
+                  redirect={redirect}
+                />
+              </Dialog>
             </div>
           </div>
 
@@ -115,6 +78,7 @@ function CallToAction() {
             <Button
               variant="link"
               className="cursor-pointer text-sm font-normal text-muted-foreground/40"
+              onClick={() => redirect()}
             >
               My Resumes
             </Button>
@@ -126,41 +90,47 @@ function CallToAction() {
 }
 
 function Home() {
+  const { templateList } = useLoaderData({ from: "__root__" });
+  const navigate = useNavigate();
+
+  const redirect = (templateId?: string) => {
+    if (!templateId) {
+      navigate({
+        to: "/storage",
+      });
+    } else {
+      navigate({
+        to: "/create/$id",
+        params: { id: templateId },
+      });
+    }
+  };
+
   return (
     <div className="relative h-screen w-screen overflow-hidden">
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 50 }}
-        onCreated={({ renderer }) => {
-          Object.assign(renderer.domElement.style, {
-            position: "absolute",
-            inset: "0",
-            zIndex: "2",
-            pointerEvents: "none",
-          });
-        }}
-      >
+      <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
         <CursorOrbit />
 
         {/* CTA */}
-        <CallToAction />
+        <CallToAction templateList={templateList} redirect={redirect} />
 
         {/* Floating Resumes */}
-        <ResumeSVG
+        <FloatingResume
           position={[-2.5, -0.5, 3]}
           scale={0.01}
           rotationDeg={[0, 0, -20]}
         />
-        <ResumeSVG
+        <FloatingResume
           position={[-5, 2, -1]}
           scale={0.006}
           rotationDeg={[-10, 0, -20]}
         />
-        <ResumeSVG
+        <FloatingResume
           position={[2.8, 1, 2]}
           scale={0.006}
           rotationDeg={[0, 180, -20]}
         />
-        {/* <ResumeSVG
+        {/* <FloatingResume
           position={[7, -4, -6]}
           scale={0.006}
           rotationDeg={[0, 0, -20]}

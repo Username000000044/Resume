@@ -11,11 +11,12 @@ import "@resume/renderer/styles.css";
 
 export const Route = createRootRoute({
   loader: async () => {
-    if (location.pathname === '/create/raw') return;
+    if (location.pathname === "/create/raw") return { templateList: [] };
 
     const templateList = await queryClient.query(
       trpc.templatesList.queryOptions(),
     );
+
     return { templateList };
   },
   component: RootComponent,

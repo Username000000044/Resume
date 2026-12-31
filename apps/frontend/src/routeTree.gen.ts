@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StorageRouteImport } from './routes/storage'
 import { Route as CreateIdRouteImport } from './routes/create.$id'
 import { Route as CreateRawRouteImport } from './routes/create.raw'
 import { Route as CreateIdIIdxRouteImport } from './routes/create.$id.i.$idx'
@@ -17,6 +18,11 @@ import { Route as CreateIdIIdxRouteImport } from './routes/create.$id.i.$idx'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StorageRoute = StorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateIdRoute = CreateIdRouteImport.update({
@@ -37,12 +43,14 @@ const CreateIdIIdxRoute = CreateIdIIdxRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/storage': typeof StorageRoute
   '/create/$id': typeof CreateIdRouteWithChildren
   '/create/raw': typeof CreateRawRoute
   '/create/$id/i/$idx': typeof CreateIdIIdxRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/storage': typeof StorageRoute
   '/create/$id': typeof CreateIdRouteWithChildren
   '/create/raw': typeof CreateRawRoute
   '/create/$id/i/$idx': typeof CreateIdIIdxRoute
@@ -50,20 +58,29 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/storage': typeof StorageRoute
   '/create/$id': typeof CreateIdRouteWithChildren
   '/create/raw': typeof CreateRawRoute
   '/create/$id/i/$idx': typeof CreateIdIIdxRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/create/$id' | '/create/raw' | '/create/$id/i/$idx'
+  fullPaths:
+    '/' | '/storage' | '/create/$id' | '/create/raw' | '/create/$id/i/$idx'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create/$id' | '/create/raw' | '/create/$id/i/$idx'
-  id: '__root__' | '/' | '/create/$id' | '/create/raw' | '/create/$id/i/$idx'
+  to: '/' | '/storage' | '/create/$id' | '/create/raw' | '/create/$id/i/$idx'
+  id:
+    | '__root__'
+    | '/'
+    | '/storage'
+    | '/create/$id'
+    | '/create/raw'
+    | '/create/$id/i/$idx'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StorageRoute: typeof StorageRoute
   CreateIdRoute: typeof CreateIdRouteWithChildren
   CreateRawRoute: typeof CreateRawRoute
 }
@@ -75,6 +92,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/storage': {
+      id: '/storage'
+      path: '/storage'
+      fullPath: '/storage'
+      preLoaderRoute: typeof StorageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create/$id': {
@@ -115,6 +139,7 @@ const CreateIdRouteWithChildren = CreateIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StorageRoute: StorageRoute,
   CreateIdRoute: CreateIdRouteWithChildren,
   CreateRawRoute: CreateRawRoute,
 }
